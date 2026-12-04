@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #0000FF;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #172d50;
+        }
+
+        #status {
+            font-size: 22px;
+            margin: 20px;
+            font-weight: bold;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 8px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+
+        .square {
+            background-color: white;
+            border: 2px solid #172d50;
+            border-radius: 10px;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            color: black;
+        }
+
+        .square:hover {
+            background-color: #d6eaf8;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            background-color: #172d50;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Tic Tac Toe</h1>
+
+    <div id="status">Player X's turn</div>
+
+    <div class="board">
+        <button class="square" onclick="makeMove(0)"></button>
+        <button class="square" onclick="makeMove(1)"></button>
+        <button class="square" onclick="makeMove(2)"></button>
+        <button class="square" onclick="makeMove(3)"></button>
+        <button class="square" onclick="makeMove(4)"></button>
+        <button class="square" onclick="makeMove(5)"></button>
+        <button class="square" onclick="makeMove(6)"></button>
+        <button class="square" onclick="makeMove(7)"></button>
+        <button class="square" onclick="makeMove(8)"></button>
+    </div>
+
+    <div id="score">
+        X Wins: 0 | O Wins: 0 | Draws: 0
+    </div>
+
+    <button onclick="newGame()">New Game</button>
+    <button onclick="resetScores()">Reset Scores</button>
+
+    <script>
+        // Stores the game board
+        let board = ["", "", "", "", "", "", "", "", ""];
+
+        // Keeps track of whose turn it is
+        let currentPlayer = "X";
+
+        // Checks whether the game is over
+        let gameOver = false;
+
+        // Keeps track of scores
+        let xWins = 0;
+        let oWins = 0;
+        let draws = 0;
+
+        // All possible winning combinations
+        const winningCombinations = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        // Runs when a player clicks a square
+        function makeMove(index) {
+
+            // Stops moves if the game is over or square is taken
+            if (board[index] !== "" || gameOver) {
+                return;
+            }
+
+            // Places the player's symbol on the board
+            board[index] = currentPlayer;
+
+            // Updates the screen
+            updateBoard();
+
+            // Checks if someone won
+            if (checkWinner()) {
+                document.getElementById("status").textContent =
+                    "Player " + currentPlayer + " wins!";
+
+                if (currentPlayer === "X") {
+                    xWins++;
+                } else {
+                    oWins++;
+                }
+
+                gameOver = true;
+                updateScore();
+                return;
+            }
+
+            // Checks for a draw
+            if (!board.includes("")) {
+                document.getElementById("status").textContent =
+                    "It's a draw!";
+
+                draws++;
+                gameOver = true;
+                updateScore();
+                return;
+            }
+
+            // Switches players
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+            document.getElementById("status").textContent =
+                "Player " + currentPlayer + "'s turn";
+        }
+
+        // Checks every possible winning combination
+        function checkWinner() {
+            return winningCombinations.some(combination => {
+                return combination.every(index =>
+                    board[index] === currentPlayer
+                );
+            });
+        }
+
+        // Displays the board on the screen
+        function updateBoard() {
+            const squares = document.querySelectorAll(".square");
+
+            squares.forEach((square, index) => {
+                square.textContent = board[index];
+            });
+        }
+
+        // Updates the score display
+        function updateScore() {
+            document.getElementById("score").textContent =
+                "X Wins: " + xWins +
+                " | O Wins: " + oWins +
+                " | Draws: " + draws;
+        }
+
+        // Starts a new round
+        function newGame() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = "X";
+            gameOver = false;
+
+            updateBoard();
+
+            document.getElementById("status").textContent =
+                "Player X's turn";
+        }
+
+        // Resets all scores
+        function resetScores() {
+            xWins = 0;
+            oWins = 0;
+            draws = 0;
+
+            updateScore();
+            newGame();
+        }
+    </script>
+
+</body>
+</html>
